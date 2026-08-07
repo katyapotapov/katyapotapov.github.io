@@ -137,10 +137,16 @@ footer {
     margin: 0;
 }
 .portrait {
-    float: right;
+    float: left;
     width: 195px;
-    height: auto;          /* full frame, uncropped */
-    margin: 0 0 16px 30px;
+    height: auto;
+    margin: 0 30px 16px 0;
+}
+/* flow-root makes the intro its own block formatting context, so it sits
+   beside the float as a rectangle instead of wrapping underneath it. If the
+   text outruns the photo it keeps its column rather than going ragged. */
+.intro {
+    display: flow-root;
 }
 /* Stop the float before the Timeline so a tall photo can't overlap it. */
 main hr {
@@ -213,6 +219,15 @@ ul.timeline li span.logo img {
 }
 ul.timeline li span.what {
     flex: 1;
+}
+
+/* Footnote under a timeline list. Flush left rather than aligned to the
+   description column, so it reads as a note about the whole list instead of
+   a continuation of the last entry. */
+.aside {
+    margin: 22px 0 0;
+    font-size: 15px;
+    color: var(--secondary);
 }
 
 /* Icon links: label + inline SVG sharing the link's color. */
