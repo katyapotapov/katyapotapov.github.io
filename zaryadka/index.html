@@ -101,6 +101,13 @@ h2::before{content:"";flex:none;width:44px;height:22px;background:repeating-line
 .bcard svg{display:block;width:100%;height:auto;max-height:150px;background:var(--paper);border:2px solid var(--ink);margin-bottom:10px}
 .bcard ul{margin:0;padding-left:1.1em}
 .bcard li{margin-bottom:.3em}
+.cues{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cues>div{border:4px solid var(--ink);padding:10px 14px;background:var(--paper)}
+.cues b{font-family:var(--head);text-transform:uppercase;letter-spacing:.06em;font-size:1.1rem;display:block;margin-bottom:4px}
+.cues .yes{border-color:var(--green)} .cues .yes b{color:var(--green)}
+.cues .no{border-color:var(--red)} .cues .no b{color:var(--red)}
+.cues ul{margin:0;padding-left:1.1em;line-height:1.3}
+.cues li{margin-bottom:.25em}
 .bandhow{margin:14px 0 0;border:3px solid var(--ink);background:var(--band);padding:10px 14px}
 .bandhow b{font-family:var(--head);text-transform:uppercase;letter-spacing:.06em}
 .legend{position:absolute;left:10px;top:32px;font-family:var(--head);text-transform:uppercase;font-size:.72rem;letter-spacing:.1em;display:flex;align-items:center;gap:6px}
@@ -113,6 +120,7 @@ footer{border-top:4px solid var(--ink);margin-top:20px;padding:14px 0 40px;font-
   .main{grid-template-columns:1fr}
   .safety ol{columns:1}
   .bands{grid-template-columns:1fr}
+  .cues{grid-template-columns:1fr}
   .levels{grid-template-columns:1fr}
   .days button{font-size:1.05rem;padding:14px 8px}
   .days button small{display:none}
@@ -249,6 +257,7 @@ footer{border-top:4px solid var(--ink);margin-top:20px;padding:14px 0 40px;font-
           <button id="go">Пуск</button>
           <button id="next">Дальше →</button>
         </div>
+        <div class="cues"><div class="yes"><b>✔ Делать</b><ul id="pyes"></ul></div><div class="no"><b>✘ Не делать</b><ul id="pno"></ul></div></div>
         <div class="bandhow" id="pband"></div>
         <ol class="how" id="phow"></ol>
         <div class="warn"><b>Внимание! </b><span id="pwarn"></span></div>
@@ -285,25 +294,25 @@ function up(p, dy, keep){ var r={},k; for(k in p){ r[k] = keep.indexOf(k)>=0 ? p
 
 var REST = 40;
 var EX = {
-  march:{name:'Ходьба сидя', view:'S', chair:1, time:60, fixedSets:1, period:1.8,
+  march:{yes:["Спина прямая", "Колено — невысоко", "Темп прогулочный"], no:["Не откидываться назад", "Не частить до одышки"], name:'Ходьба сидя', view:'S', chair:1, time:60, fixedSets:1, period:1.8,
     a:P('sitS',{kL:[176,184],fL:[183,236],kR:[176,198],fR:[180,256]}),
     b:P('sitS',{kL:[176,198],fL:[180,256],kR:[176,184],fR:[183,236]}),
     cue:['Дышите ровно','Дышите ровно'],
     how:['Сядьте прямо, ближе к середине стула. Руками можно держаться за сиденье.','Поочерёдно поднимайте колени, как при ходьбе на месте.','Темп спокойный. Задача — разогреться, а не устать.'],
     warn:'Не откидывайтесь назад и не сутультесь. Запыхались — сделайте медленнее.'},
-  shrug:{name:'Подъём плеч', view:'F', chair:1, reps:[8,8,10], fixedSets:1,
+  shrug:{yes:["Плечи — прямо вверх", "Опускать медленно"], no:["Не запрокидывать голову", "Не вращать плечами рывком"], name:'Подъём плеч', view:'F', chair:1, reps:[8,8,10], fixedSets:1,
     a:P('sitF',{}), b:P('sitF',{sh:[-10,0],eL:[124,142],eR:[176,142],hL:[132,184],hR:[168,184]}),
     cue:['Плечи вверх — ВДОХ','Плечи вниз — ВЫДОХ'],
     how:['Сидя прямо, руки лежат на бёдрах.','Медленно поднимите плечи к ушам.','Плавно опустите и расслабьте.'],
     warn:'Голову не запрокидывать, шею не напрягать.'},
-  pull:{name:'Растяжение ленты перед грудью', view:'F', chair:1, tool:'Лента жёлтая',
+  pull:{yes:["Лента на уровне груди", "Сводить лопатки", "Локти чуть согнуты"], no:["Не поднимать плечи к ушам", "Не тянуть к лицу", "Не отпускать резко"], name:'Растяжение ленты перед грудью', view:'F', chair:1, tool:'Лента жёлтая',
     bandHow:'Вденьте кисти в две петли примерно на ширине плеч. Ладони смотрят вниз. Лента перед грудью, слегка натянута.',
     a:P('sitF',{eL:[122,146],hL:[136,130],eR:[178,146],hR:[164,130]}),
     b:P('sitF',{eL:[104,128],hL:[72,124],eR:[196,128],hR:[228,124]}),
     band:[['hL','hR']],
     how:['Сидя прямо. Вденьте кисти в петли ленты на ширине плеч.','Руки перед грудью, локти чуть согнуты.','На выдохе разведите руки в стороны, сводя лопатки.','Медленно вернитесь.'],
     warn:'Лента — на уровне груди, не у лица. Плечи не поднимать.'},
-  row:{name:'Тяга ленты к поясу', view:'S', chair:1, tool:'Лента жёлтая',
+  row:{yes:["Локти скользят вдоль боков", "Грудь вперёд, лопатки вместе", "Носки на себя"], no:["Не заваливаться назад", "Не дёргать ленту", "Не округлять спину"], name:'Тяга ленты к поясу', view:'S', chair:1, tool:'Лента жёлтая',
     bandHow:'Найдите середину ленты. Обе стопы вденьте в соседние петли посередине (лента проходит под сводом стопы). Кисти — в петли на концах. Руки вытянуты — лента уже чуть натянута.',
     a:P('sitS',{kL:[178,204],fL:[226,250],toeL:[233,234],eL:[150,146],hL:[182,160]}),
     b:P('sitS',{kL:[178,204],fL:[226,250],toeL:[233,234],eL:[102,160],hL:[134,162]}),
@@ -311,14 +320,14 @@ var EX = {
     cue:['Тянем — ВЫДОХ','Возвращаем — ВДОХ'],
     how:['Сидя, вытяните ноги вперёд, пятки на полу, колени чуть согнуты.','Стопы вденьте в средние петли ленты, кисти — в крайние.','На выдохе тяните локти назад вдоль тела, сводя лопатки.','Медленно выпрямите руки.'],
     warn:'Стопы — обязательно в петлях, носки на себя, чтобы лента не соскочила. Спина прямая, назад не заваливаться.'},
-  curl:{name:'Сгибание рук', view:'S', chair:1, tool:'Лента жёлтая',
+  curl:{yes:["Локти прижаты к бокам", "Работают только предплечья", "Опускать на счёт «три»"], no:["Не раскачивать корпус", "Не заламывать кисти", "Не поднимать пятки с ленты"], name:'Сгибание рук', view:'S', chair:1, tool:'Лента жёлтая',
     bandHow:'Положите середину ленты на пол и наступите на неё обеими стопами (или вденьте стопы в петли). Кисти — в петли на концах, ладонями вверх.',
     a:P('sitS',{eL:[122,160],hL:[156,182]}),
     b:P('sitS',{eL:[122,160],hL:[146,126]}),
     band:[['fL','hL']],
     how:['Сидя, наступите обеими стопами на середину ленты.','Кисти в петлях, ладони вверх, локти прижаты к бокам.','На выдохе согните руки к плечам.','Медленно опустите.'],
     warn:'Локти не отрывать от тела, корпус не раскачивать. Стопы плотно прижимают ленту.'},
-  press:{name:'Жим от груди', view:'S', chair:1, tool:'Лента жёлтая',
+  press:{yes:["Жать прямо вперёд", "Спина прижата к спинке", "Возвращать плавно"], no:["Не «защёлкивать» локти", "Не поднимать плечи", "Лента не на шее"], name:'Жим от груди', view:'S', chair:1, tool:'Лента жёлтая',
     bandHow:'Заведите ленту за спину, как полотенце: она лежит плоско на лопатках и проходит под мышками. Кисти — в петли у груди.',
     a:P('sitS',{eL:[110,152],hL:[140,136]}),
     b:P('sitS',{eL:[152,140],hL:[184,136]}),
@@ -326,13 +335,13 @@ var EX = {
     cue:['Жмём — ВЫДОХ','Возвращаем — ВДОХ'],
     how:['Пропустите ленту за спиной на уровне лопаток, под руками.','Кисти в петлях у груди, локти в стороны-вниз.','На выдохе выпрямите руки вперёд.','Медленно верните кисти к груди.'],
     warn:'Локти до упора не «защёлкивать». Лента лежит на лопатках, не на шее.'},
-  stand:{name:'Вставание со стула', view:'S', chair:1, reps:[5,6,8], period:6,
+  stand:{yes:["Стопы под коленями", "«Нос над носками» — и вверх", "Садиться медленно"], no:["Не плюхаться на стул", "Не сводить колени внутрь", "Не вставать рывком"], name:'Вставание со стула', view:'S', chair:1, reps:[5,6,8], period:6,
     a:P('sitS',{eL:[146,140],hL:[176,138]}),
     b:{head:[179,48],neck:[177,72],hip:[177,152],eL:[203,96],hL:[233,94],kL:[179,206],fL:[180,256]},
     cue:['Встаём — ВЫДОХ','Садимся — ВДОХ'],
     how:['Сядьте ближе к краю стула, стопы под коленями на ширине плеч.','Руки вытяните вперёд. Наклонитесь слегка вперёд.','На выдохе встаньте, полностью выпрямитесь.','Медленно, не плюхаясь, сядьте обратно.'],
     warn:'Стул должен стоять у стены. Если трудно — помогайте руками, опираясь на сиденье или стол. Закружилась голова — посидите.'},
-  abd:{name:'Разведение коленей сидя', view:'F', chair:1, tool:'Мини-петля',
+  abd:{yes:["Стопы на месте", "Спина прямая", "Сводить колени медленно"], no:["Не отклоняться назад", "Не давать петле «схлопнуть» колени"], name:'Разведение коленей сидя', view:'F', chair:1, tool:'Мини-петля',
     bandHow:'Сидя, проденьте в мини-петлю обе стопы и поднимите её на бёдра, чуть выше коленей. Расправьте, чтобы лежала плоско.',
     a:P('sitF',{kL:[140,206],kR:[160,206],fL:[138,256],fR:[162,256]}),
     b:P('sitF',{kL:[116,206],kR:[184,206],fL:[138,256],fR:[162,256]}),
@@ -340,19 +349,19 @@ var EX = {
     cue:['Разводим — ВЫДОХ','Сводим — ВДОХ'],
     how:['Сидя прямо, стопы на полу рядом, мини-петля на бёдрах.','На выдохе разведите колени в стороны, стопы на месте.','Медленно сведите.'],
     warn:'Петлю надевайте и снимайте сидя. Спина прямая.'},
-  ext:{name:'Разгибание ноги сидя', view:'S', chair:1, sided:['Правая нога','Левая нога'],
+  ext:{yes:["Носок на себя", "Задержка «раз-два» вверху", "Бедро лежит на стуле"], no:["Не махать ногой", "Не «защёлкивать» колено", "Не отклоняться назад"], name:'Разгибание ноги сидя', view:'S', chair:1, sided:['Правая нога','Левая нога'],
     a:P('sitS',{kR:[176,198],fR:[180,256]}),
     b:P('sitS',{fL:[234,202],toeL:[238,186],kR:[176,198],fR:[180,256]}),
     cue:['Выпрямляем — ВЫДОХ','Опускаем — ВДОХ'],
     how:['Сидя прямо, руками держитесь за сиденье.','На выдохе выпрямите одну ногу, носок на себя.','Задержите на счёт «раз-два».','Медленно опустите. Сначала все повторения одной ногой, затем другой.'],
     warn:'Ногой не махать — поднимать плавно. Колено не «защёлкивать».'},
-  heel:{name:'Подъём на носки у опоры', view:'S', support:1,
+  heel:{yes:["Обе руки на опоре", "Вверх — плавно, вниз — ещё плавнее", "Тянуться макушкой вверх"], no:["Не отпускать опору", "Не заваливаться вперёд", "Не падать на пятки"], name:'Подъём на носки у опоры', view:'S', support:1,
     a:P('stdS',{}),
     b:up(P('stdS',{}),11,['toeL','hL']),
     cue:['Вверх — ВЫДОХ','Вниз — ВДОХ'],
     how:['Встаньте лицом к опоре (стол, столешница), держитесь обеими руками.','Стопы на ширине таза.','На выдохе поднимитесь на носки.','Медленно опуститесь на пятки.'],
     warn:'Опору не отпускать. Высоко тянуться не нужно — важна плавность.'},
-  hip:{name:'Отведение ноги в сторону', view:'F', support:1, tool:'Мини-петля', miniFrom:2, mirror:1,
+  hip:{yes:["Рука на опоре", "Носок смотрит вперёд", "Отводить невысоко"], no:["Не наклонять корпус вбок", "Не разворачивать стопу наружу", "Не махать ногой"], name:'Отведение ноги в сторону', view:'F', support:1, tool:'Мини-петля', miniFrom:2, mirror:1,
     bandHow:'Сядьте, проденьте в мини-петлю обе стопы и поднимите её на бёдра, чуть выше коленей. Только потом вставайте к опоре. На I ступени — без петли.',
     sided:['Левая нога','Правая нога'],
     a:P('stdF',{}),
@@ -361,13 +370,13 @@ var EX = {
     cue:['Отводим — ВЫДОХ','Возвращаем — ВДОХ'],
     how:['Встаньте боком к опоре, держитесь за неё рукой.','Мини-петля — на бёдрах чуть выше коленей.','На выдохе отведите дальнюю от опоры ногу в сторону, носок смотрит вперёд.','Медленно верните. Потом повернитесь другим боком.'],
     warn:'Корпус держать ровно, не наклоняться. Отводить невысоко. Петлю надевать сидя.'},
-  bal:{name:'Стойка «ноги вместе»', view:'F', support:1, time:20, period:4,
+  bal:{yes:["Рука на опоре", "Взгляд перед собой", "Дышать спокойно"], no:["Не закрывать глаза", "Не отпускать опору", "Не терпеть, если шатает"], name:'Стойка «ноги вместе»', view:'F', support:1, time:20, period:4,
     a:P('stdF',{kL:[146,206],fL:[146,256],kR:[154,206],fR:[154,256]}),
     b:P('stdF',{kL:[146,206],fL:[146,256],kR:[154,206],fR:[154,256],head:[152,44],neck:[151,68]}),
     cue:['Дышите ровно','Дышите ровно'],
     how:['Встаньте боком к опоре, одна рука лежит на ней.','Поставьте стопы вплотную друг к другу.','Стойте ровно, смотрите перед собой, дышите спокойно.'],
     warn:'Руку с опоры не убирать. Глаза не закрывать. Пошатнуло — расставьте ноги.'},
-  breath:{name:'Дыхание с разведением рук', view:'F', chair:1, reps:[6,6,6], fixedSets:1, period:7,
+  breath:{yes:["Вдох носом, выдох длинный", "Руки — не выше плеч", "Плечи расслаблены"], no:["Не дышать через силу", "Не торопиться"], name:'Дыхание с разведением рук', view:'F', chair:1, reps:[6,6,6], fixedSets:1, period:7,
     a:P('sitF',{}),
     b:P('sitF',{eL:[104,130],hL:[70,122],eR:[196,130],hR:[230,122]}),
     cue:['ВДОХ — руки в стороны','ВЫДОХ — руки вниз'],
@@ -394,7 +403,7 @@ function norm(p, front){
 Object.keys(EX).forEach(function(k){ var e=EX[k], f=e.view==='F'; e.A=norm(e.a,f); e.B=norm(e.b,f); });
 
 /* ---------- Рисование ---------- */
-var INK='#1d1a16', RED='#c4231c', GREY='#8a8072', BAND='#f2c200';
+var INK='#1d1a16', RED='#c4231c', BAND='#f2c200', SHIRT='#c4231c', PANTS='#27323d', SKIN='#e0b088', HAIR='#a39c8f';
 function ln(pts, c, w){
   return '<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="'+c+'" stroke-width="'+w+
     '" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>';
@@ -420,23 +429,50 @@ function draw(ex, t, flip, level){
   }
   var sy=p.neck[1]+6+p.sh[0];
   var sL= front ? [p.neck[0]-19, sy] : [p.neck[0], sy], sR= front ? [p.neck[0]+19, sy] : sL;
-  var gL= front ? [p.hip[0]-9, p.hip[1]] : p.hip, gR= front ? [p.hip[0]+9, p.hip[1]] : p.hip;
-  var far = front ? INK : GREY;
-  s+=ln([sR,p.eR,p.hR],far,8)+ln([gR,p.kR,p.fR,p.toeR],far,9);
-  s+=ln([[p.neck[0],p.neck[1]+4],p.hip],RED,front?26:18);
-  if(front) s+=ln([sL,sR],RED,12);
-  s+='<circle cx="'+p.head[0].toFixed(1)+'" cy="'+p.head[1].toFixed(1)+'" r="15" fill="'+INK+'"/>';
-  s+=ln([gL,p.kL,p.fL,p.toeL],INK,9);
-  var showBand = ex.band && !(ex.miniFrom && level<ex.miniFrom);
+  var gL= front ? [p.hip[0]-10, p.hip[1]] : p.hip, gR= front ? [p.hip[0]+10, p.hip[1]] : p.hip;
+  var near={sh:SHIRT,pa:PANTS,sk:SKIN,shoe:INK}, far= front ? near : {sh:'#8f1a14',pa:'#151c24',sk:'#bf926c',shoe:'#000'};
+  function dot(c,r,col){ return '<circle cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+r+'" fill="'+col+'"/>'; }
+  function ell(cx,cy,rx,ry,col){ return '<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'"/>'; }
+  function arm(S,E,H,c){ return ln([E,H],c.sk,9)+dot(H,6.5,c.sk)+ln([S,E],c.sh,13); }
+  function leg(G,K,F,T,c){ return ln([G,K],c.pa,18)+ln([K,F],c.pa,13)+ln([F,T],c.shoe,10); }
+  function head(){
+    var x=p.head[0], y=p.head[1], h='';
+    if(front){
+      h+=ell(x-13,y+2,3,4.5,SKIN)+ell(x+13,y+2,3,4.5,SKIN);
+      h+=ell(x,y,13,15.5,HAIR)+ell(x,y+3.5,11.5,12.5,SKIN);
+      h+=dot([x-4.5,y+2],1.5,INK)+dot([x+4.5,y+2],1.5,INK);
+      h+='<path d="M'+(x-4)+' '+(y+9.5)+'q4 2.5 8 0" fill="none" stroke="'+INK+'" stroke-width="1.4" stroke-linecap="round"/>';
+    } else {
+      h+=ell(x,y,13.5,15.5,HAIR)+ell(x+3,y+3,11,12.5,SKIN);
+      h+=dot([x+14,y+4],2.6,SKIN)+ell(x-2,y+3,2.4,4,'#bf926c');
+      h+=dot([x+8,y],1.5,INK);
+    }
+    return h;
+  }
   function bandSvg(){
     return ex.band.map(function(line){
       var pts=line.map(function(v){return typeof v==='string'?p[v]:v;});
-      return ln(pts,INK,ex.mini?13:10)+ln(pts,BAND,ex.mini?8:6)+(ex.mini?'':'<polyline fill="none" stroke="'+INK+'" stroke-width="1.6" stroke-dasharray="8 5" points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'"/>');
+      return ln(pts,INK,ex.mini?13:10)+ln(pts,BAND,ex.mini?8:6)+(ex.mini?'':'<polyline fill="none" stroke="'+INK+'" stroke-width="1.6" stroke-dasharray="8 5" points="'+pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' ')+'"/>');
     }).join('');
   }
-  if(showBand && ex.mini) s+=bandSvg();
-  s+=ln([sL,p.eL,p.hL],INK,8);
-  if(showBand && !ex.mini) s+=bandSvg();
+  var showBand = ex.band && !(ex.miniFrom && level<ex.miniFrom);
+  var neckS=ln([p.head,[p.neck[0],p.neck[1]+10]],SKIN,10);
+  if(front){
+    s+=leg(gL,p.kL,p.fL,p.toeL,near)+leg(gR,p.kR,p.fR,p.toeR,near);
+    s+=ln([gL,gR],PANTS,20)+neckS;
+    s+=ln([[p.neck[0],p.neck[1]+18],[p.hip[0],p.hip[1]-14]],SHIRT,40)+ln([sL,sR],SHIRT,14);
+    if(showBand && ex.mini) s+=bandSvg();
+    s+=arm(sL,p.eL,p.hL,near)+arm(sR,p.eR,p.hR,near)+head();
+    if(showBand && !ex.mini) s+=bandSvg();
+  } else {
+    s+=arm(sR,p.eR,p.hR,far)+leg(gR,p.kR,p.fR,p.toeR,far);
+    s+=dot(p.hip,11,PANTS)+neckS;
+    s+=ln([[p.neck[0],p.neck[1]+13],[p.hip[0],p.hip[1]-9]],SHIRT,27)+head();
+    s+=leg(gL,p.kL,p.fL,p.toeL,near);
+    if(showBand && ex.mini) s+=bandSvg();
+    s+=arm(sL,p.eL,p.hL,near);
+    if(showBand && !ex.mini) s+=bandSvg();
+  }
   s+='</g>';
   return s;
 }
@@ -479,6 +515,8 @@ function render(){
   $('pband').style.display = e.bandHow ? '' : 'none';
   $('pband').innerHTML = e.bandHow ? '<b>Как взять ленту: </b>'+e.bandHow : '';
   $('pwarn').textContent=e.warn;
+  $('pyes').innerHTML=e.yes.map(function(h){return '<li>'+h+'</li>';}).join('');
+  $('pno').innerHTML=e.no.map(function(h){return '<li>'+h+'</li>';}).join('');
   $('plist').innerHTML=d.ex.map(function(k,i){
     var x=EX[k], c=(i===st.i?'cur ':'')+(st.done[st.day+'-'+i]?'done':'');
     return '<li class="'+c+'" data-i="'+i+'"><span class="n">'+(st.done[st.day+'-'+i]?'✓':i+1)+'</span><span><b>'+x.name+'</b><small>'+dose(x)+' · '+tool(x).toLowerCase()+'</small></span></li>';
